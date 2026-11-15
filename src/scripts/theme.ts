@@ -60,10 +60,18 @@ document.addEventListener("astro:before-swap", event => {
   }
 });
 
-// Sync with OS-level dark/light preference changes.
-window
-  .matchMedia("(prefers-color-scheme: dark)")
-  .addEventListener("change", ({ matches }) => {
-    themeValue = matches ? DARK : LIGHT;
-    persist();
-  });
+// Follow OS-level dark/light changes, but only when the reader hasn't picked
+// a theme with the toggle. iOS also fires this while Safari is in the
+// background (it snapshots the page in both light and dark), so ignore it then
+// and catch up when the page is visible again.
+const osDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+function followOs(): void {
+  if (localStorage.getItem(THEME_KEY)) return;
+  if (document.visibilityState === "hidden") return;
+  themeValue = osDark.matches ? DARK : LIGHT;
+  reflect();
+}
+
+osDark.addEventListener("change", followOs);
+document.addEventListener("visibilitychange", followOs);
