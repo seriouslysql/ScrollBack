@@ -38,6 +38,13 @@ const structuredData = {
     <!-- Override og:type for article pages -->
     <meta property="og:type" content="article" />
 
+    <!-- Warm up the connection for Giscus comments -->
+    {
+      config.comments?.enabled && (
+        <link rel="preconnect" href="https://giscus.app" crossorigin />
+      )
+    }
+
     {
       pubDatetime && (
         <meta

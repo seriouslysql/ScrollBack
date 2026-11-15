@@ -1,28 +1,56 @@
 ---
 import config from "@/config";
-
 const comments = config.comments;
 const { enabled, provider, giscus } = comments ?? {};
 ---
 
 {enabled && provider === "giscus" && giscus?.repo && (
-  <div class="mt-8">
-    <script
-      is:inline
-      src="https://giscus.app/client.js"
-      data-repo={giscus.repo}
-      data-repo-id={giscus.repoId}
-      data-category={giscus.category}
-      data-category-id={giscus.categoryId}
-      data-mapping={giscus.mapping}
-      data-strict={giscus.strict}
-      data-reactions-enabled={giscus.reactionsEnabled}
-      data-emit-metadata={giscus.emitMetadata}
-      data-input-position={giscus.inputPosition}
-      data-theme="preferred_color_scheme"
-      data-lang={giscus.lang}
-      crossorigin="anonymous"
-      async
-    ></script>
-  </div>
+  <div class="giscus-container mt-8"></div>
+  <script is:inline define:vars={{ giscus }}>
+    function currentTheme() {
+      return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    }
+
+    // Tell an already-loaded Giscus frame to switch theme, without reloading it.
+    function syncGiscusTheme() {
+      const frame = document.querySelector('iframe.giscus-frame');
+      frame?.contentWindow?.postMessage(
+        { giscus: { setConfig: { theme: currentTheme() } } },
+        'https://giscus.app'
+      );
+    }
+
+    function loadGiscus() {
+      const container = document.querySelector('.giscus-container');
+      if (!container) return;
+      container.innerHTML = '';
+      const s = document.createElement('script');
+      s.src = 'https://giscus.app/client.js';
+      s.dataset.repo = giscus.repo;
+      s.dataset.repoId = giscus.repoId;
+      s.dataset.category = giscus.category;
+      s.dataset.categoryId = giscus.categoryId;
+      s.dataset.mapping = giscus.mapping;
+      s.dataset.strict = giscus.strict;
+      s.dataset.reactionsEnabled = giscus.reactionsEnabled;
+      s.dataset.emitMetadata = giscus.emitMetadata;
+      s.dataset.inputPosition = giscus.inputPosition;
+      s.dataset.lang = giscus.lang;
+      s.dataset.theme = currentTheme();
+      s.crossOrigin = 'anonymous';
+      s.async = true;
+      container.appendChild(s);
+    }
+    // This inline script re-runs on every ClientRouter navigation;
+    // only register the listener once so Giscus isn't loaded repeatedly.
+    if (!window.__giscusListener) {
+      window.__giscusListener = true;
+      document.addEventListener('astro:page-load', loadGiscus);
+      // Follow the site's light/dark toggle while a post is open.
+      new MutationObserver(syncGiscusTheme).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme'],
+      });
+    }
+  </script>
 )}
