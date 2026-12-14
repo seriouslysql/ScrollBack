@@ -91,7 +91,7 @@ The config file keeps AstroPaper's name on purpose, so changes from upstream are
 
 ## Before you publish
 
-1. Replace the demo posts in `src/content/posts/` and the About page in `src/content/pages/`.
+1. Replace the sample posts in `src/content/posts/` and the About page in `src/content/pages/`.
 2. Set your site URL, title, author and social links in `scrollback.config.ts`.
 3. Add your own favicon at `public/favicon.svg`.
 
